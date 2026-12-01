@@ -65,7 +65,7 @@
         _hardware/laptop.nix
         self.nixosModules.timezoned
         self.nixosModules.distributed-builds
-        self.nixosModules.ssh-serve
+        # self.nixosModules.ssh-serve
         self.nixosModules.de-gnome
         self.nixosModules.virt
         self.nixosModules.tailscale-client
@@ -384,16 +384,6 @@
               };
 
               "org/gnome/desktop/input-sources" = {
-                mru-sources = [
-                  (lib.gvariant.mkTuple [
-                    "ibus"
-                    "chewing"
-                  ])
-                  (lib.gvariant.mkTuple [
-                    "xkb"
-                    "us"
-                  ])
-                ];
                 show-all-sources = true;
                 sources = [
                   (lib.gvariant.mkTuple [

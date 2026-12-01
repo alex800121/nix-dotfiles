@@ -96,17 +96,20 @@
         enable = true;
         enableGtk2 = true;
         enableGtk3 = true;
-        ibus.engines = with pkgs.ibus-engines; [ chewing ];
+        ibus.engines = with pkgs.ibus-engines; [
+          chewing
+        ];
         ibus.waylandFrontend = true;
       };
+
+
 
       # Enable the X11 windowing system.
       # services.xserver.enable = true;
 
       # Configure keymap in X11
       services.xserver.xkb = {
-        layout = "us";
-        variant = "";
+        layout = "us,tw";
       };
 
       # Enable bluetooth

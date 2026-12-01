@@ -1,0 +1,81 @@
+diff --git a/js/ui/keyboard.js b/js/ui/keyboard.js
+--- a/js/ui/keyboard.js
++++ b/js/ui/keyboard.js
+@@ -423,10 +423,65 @@
+     _loadModel(groupName) {
++        const isChewing = groupName === 'chewing';
++        const layoutName = isChewing ? 'us' : groupName;
+         const file = Gio.File.new_for_uri(
+-            `resource:///org/gnome/shell/osk-layouts/${groupName}.json`);
++            `resource:///org/gnome/shell/osk-layouts/${layoutName}.json`);
+         const [success_, contents] = file.load_contents(null);
+ 
+         const decoder = new TextDecoder();
+-        return JSON.parse(decoder.decode(contents));
++        const model = JSON.parse(decoder.decode(contents));
++        if (!isChewing)
++            return model;
++
++        // Display Zhuyin, but send the Standard (Da Qian) ASCII keys to IBus.
++        const makeRow = (keys, labels) => Array.from(keys, (key, i) => ({
++            label: labels[i],
++            strings: [key],
++        }));
++        const defaultLevel = model.levels.find(level => level.level === 'default');
++        defaultLevel.rows = [
++            [
++                ...makeRow('1234567890-', 'ㄅㄉˇˋㄓˊ˙ㄚㄞㄢㄦ'),
++                {action: 'delete', iconName: 'osk-delete-symbolic', width: 1.5},
++            ],
++            [
++                ...makeRow('qwertyuiop', 'ㄆㄊㄍㄐㄔㄗㄧㄛㄟㄣ'),
++                {label: '↑', keyval: '0xff52', width: 2.5},
++            ],
++            [
++                ...makeRow('asdfghjkl;', 'ㄇㄋㄎㄑㄕㄘㄨㄜㄠㄤ'),
++                {label: '↓', keyval: '0xff54', width: 2.5},
++            ],
++            [
++                ...makeRow('zxcvbnm,./', 'ㄈㄌㄏㄒㄖㄙㄩㄝㄡㄥ'),
++                {iconName: 'osk-enter-symbolic', keyval: '0xff0d', width: 2.5},
++            ],
++            [
++                {action: 'levelSwitch', label: '?123', level: 'opt', width: 1.5},
++                {action: 'emoji', iconName: 'osk-emoji-picker-symbolic'},
++                {label: '←', keyval: '0xff51'},
++                {label: '空白', strings: [' '], width: 5.5},
++                {label: '→', keyval: '0xff53'},
++                {action: 'languageMenu', iconName: 'osk-layout-symbolic'},
++                {action: 'hide', iconName: 'osk-hide-symbolic', width: 1.5},
++            ],
++        ];
++
++        // Do not allow automatic capitalization to switch away from Zhuyin.
++        // Keep the original US symbol and number pages for candidate selection.
++        model.levels = model.levels.filter(level => level.level !== 'shift');
++        for (const level of model.levels) {
++            if (level.level === 'default')
++                continue;
++            for (const row of level.rows) {
++                for (const key of row) {
++                    if (key.action === 'levelSwitch' && key.level === 'default')
++                        key.label = '注音';
++                }
++            }
++        }
++        model.locale = 'zh_TW';
++        model.name = 'Chewing (Zhuyin)';
++        return model;
+     }
+ 
+     getLevels() {
+@@ -1869,4 +1924,9 @@
+     getCurrentGroup() {
++        if (this._currentSource.id === 'chewing' &&
++            this._purpose !== Clutter.InputContentPurpose.PASSWORD &&
++            this._purpose !== Clutter.InputContentPurpose.PIN)
++            return 'chewing';
++
+         // Special case for Korean, if Hangul mode is disabled, use the 'us' keymap
+         if (this._currentSource.id === 'hangul') {
+             const inputSourceManager = InputSourceManager.getInputSourceManager();

@@ -9,14 +9,14 @@
         "ssh-ng://alex800121@oracle?priority=60"
         "ssh-ng://alex800121@acer-tp?priority=60"
         "ssh-ng://alex800121@alexrpi4tp?priority=60"
-        "ssh-ng://alex800121@fw13?priority=60"
+        # "ssh-ng://alex800121@fw13?priority=60"
       ];
       nix.settings.extra-trusted-substituters = [
         "https://nix-community.cachix.org"
         "ssh-ng://alex800121@oracle"
         "ssh-ng://alex800121@acer-tp"
         "ssh-ng://alex800121@alexrpi4tp"
-        "ssh-ng://alex800121@fw13"
+        # "ssh-ng://alex800121@fw13"
       ];
       nix.settings.extra-trusted-users = [
         "nix-ssh"

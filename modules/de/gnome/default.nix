@@ -13,6 +13,15 @@
       };
     in
     {
+      nixpkgs.overlays = [
+        (final: prev: {
+          gnome-shell = prev.gnome-shell.overrideAttrs (old: {
+            patches = (old.patches or [ ]) ++ [
+              ./gnome-shell-chewing-osk.patch
+            ];
+          });
+        })
+      ];
       hardware.logitech.wireless.enable = true;
       hardware.logitech.wireless.enableGraphical = true;
 
@@ -102,13 +111,14 @@
               "org/gnome/settings-daemon/plugins/power" = {
                 ambient-enabled = true;
                 sleep-inactive-ac-type = "nothing";
-                sleep-inactive-ac-timeout = lib.gvariant.mkInt32 900;
                 sleep-inactive-battery-type = "suspend";
-                sleep-inactive-battery-timeout = lib.gvariant.mkInt32 900;
+                sleep-inactive-battery-timeout = (lib.gvariant.mkInt32 900);
                 power-button-action = "suspend";
                 power-saver-profile-on-low-battery = true;
-                idle-brightness = lib.gvariant.mkInt32 30;
+                idle-brightness = (lib.gvariant.mkInt32 30);
                 idle-dim = true;
+                lid-close-ac-action = "nothing";
+                lid-close-battery-action = "suspend";
               };
 
               "org/gnome/desktop/screensaver" = {

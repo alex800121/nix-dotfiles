@@ -59,6 +59,13 @@
         overlayAttrs = {
           inherit (config.packages) goose-pl;
         };
+        packages.ibus-handwrite-chinese = pkgs.callPackage ./packages/ibus-handwrite-chinese/package.nix {
+          enableTouchpad = false;
+          gdkBackend = "x11";
+        };
+        overlayAttrs = {
+          inherit (config.packages) ibus-handwrite-chinese;
+        };
       };
 
     });

@@ -31,6 +31,10 @@
       };
       nixpkgsUnstable = import inputs.nixpkgsUnstable {
         inherit (config.nixpkgs.hostPlatform) system;
+        # config.allowUnfree = true;
+        # config.permittedInsecurePackages = [
+        #   "firefox-esr-140-bin-unwrapped-140.17.0esr"
+        # ];
       };
     in
     {
@@ -68,7 +72,6 @@
         self.overlays.default
       ];
 
-
       boot.initrd.unl0kr.enable = true;
 
       boot.initrd.luks.devices."enc".preLVM = true;
@@ -88,6 +91,39 @@
       ];
       fileSystems."/swap".options = [ "noatime" ];
       swapDevices = [ { device = "/swap/swapfile"; } ];
+
+      services.udev.extraRules = ''
+        SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_TOUCHPAD}=="1", TAG+="uaccess"
+        SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_TOUCHSCREEN}=="1", TAG+="uaccess"
+        SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_TABLET}=="1", TAG+="uaccess"
+        # 1. 停用 PixArt 觸控板 (i2c-PIXA3854) 的喚醒中斷（Framework 筆電 s2idle 秒醒）
+        ACTION=="add|change", SUBSYSTEM=="i2c", KERNEL=="i2c-PIXA3854:00", TEST=="power/wakeup", ATTR{power/wakeup}="disabled"
+      '';
+
+      # for hibernation
+      # 指向「解密後」的 mapper 裝置
+      boot.resumeDevice = "/dev/mapper/enc";
+      # 你的偏移量
+      boot.kernelParams = [
+        "resume_offset=533760"
+      ];
+      services.logind.settings.Login = {
+        HandleLidSwitch = "suspend-then-hibernate";
+        HandleLidSwitchDocked = "ignore";
+        HandleLidSwitchExternalPower = "ignore";
+        KillUserProcesses = false;
+        # HandlePowerKey = "hibernate";
+        HandlePowerKeyLongPress = "poweroff";
+        SleepOperation = "suspend-then-hibernate suspend hibernate";
+      };
+
+      systemd.sleep.settings.Sleep = {
+        HibernateDelaySec = "30min";
+        HibernateOnACPower = "no";
+        AllowSuspend = true;
+        AllowHibernation = true;
+        AllowSuspendThenHibernate = true;
+      };
 
       systemd.network.networks."10-wlan0" = cfg;
       boot.initrd.systemd.network.networks."10-wlan0" = cfg;
@@ -188,7 +224,7 @@
           # "flathub:app/org.mozilla.firefox//stable"
           "flathub:app/com.google.Chrome//stable"
           "flathub:app/com.opera.Opera//stable"
-          # "flathub:app/io.gitlab.librewolf-community//stable"
+          "flathub:app/io.gitlab.librewolf-community//stable"
 
           # Media
           "flathub:app/com.calibre_ebook.calibre//stable"
@@ -247,9 +283,13 @@
         "x-scheme-handler/https" = [ "firefox" ];
         "application/octet-stream" = [ "org.musescore.MuseScore.desktop" ];
         "application/vnd.openxmlformats-officedocument.wordprocessingml.document" = [
+          "writer.desktop"
           "org.libreoffice.LibreOffice.writer.desktop"
         ];
-        "application/vnd.oasis.opendocument.text" = [ "org.libreoffice.LibreOffice.writer.desktop" ];
+        "application/vnd.oasis.opendocument.text" = [
+          "writer.desktop"
+          "org.libreoffice.LibreOffice.writer.desktop"
+        ];
       };
       xdg.mime.addedAssociations = {
         # "x-scheme-handler/http" = [ "org.mozilla.firefox" ];
@@ -262,6 +302,7 @@
         "x-scheme-handler/https" = [ "firefox" ];
         "application/octet-stream" = [ "org.musescore.MuseScore.desktop" ];
         "application/vnd.openxmlformats-officedocument.wordprocessingml.document" = [
+          "writer.desktop"
           "org.libreoffice.LibreOffice.writer.desktop"
         ];
       };
@@ -271,9 +312,29 @@
         pkgs.keepassxc
       ];
 
+      i18n.inputMethod = {
+        ibus.engines = lib.mkAfter [
+          pkgs.ibus-handwrite-chinese
+        ];
+      };
+
+      services.udev.packages = [
+        pkgs.ibus-handwrite-chinese
+      ];
+
       environment.systemPackages = with pkgs; [
         # x32edit
         # proton-vpn
+        # libreoffice
+        # nixpkgsUnstable.zotero
+        ibus-handwrite-chinese
+        jre8
+        proton-vpn
+        wireguard-tools
+        linuxKernel.packages.linux_7_3.turbostat
+        powertop
+        pciutils
+        intel-gpu-tools
         keepassxc
         goose-pl
         gnome-network-displays
@@ -355,7 +416,7 @@
 
       programs.dconf = {
         enable = true;
-        profiles.user.databases = [
+        profiles.user.databases = lib.mkBefore [
           {
             settings = {
               # "org/gnome/mutter/wayland" = {
@@ -363,16 +424,6 @@
               # };
 
               "org/gnome/desktop/input-sources" = {
-                mru-sources = [
-                  (lib.gvariant.mkTuple [
-                    "ibus"
-                    "chewing"
-                  ])
-                  (lib.gvariant.mkTuple [
-                    "xkb"
-                    "us"
-                  ])
-                ];
                 show-all-sources = true;
                 sources = [
                   (lib.gvariant.mkTuple [
@@ -407,8 +458,14 @@
                 "kitty.desktop"
                 "org.gnome.Nautilus.desktop"
                 "org.libreoffice.LibreOffice.writer.desktop"
+                # "writer.desktop"
                 "org.mozilla.thunderbird.desktop"
               ];
+
+              "org/gnome/settings-daemon/plugins/power" = {
+                power-button-action = "hibernate";
+                sleep-inactive-battery-timeout = lib.gvariant.mkInt32 1800;
+              };
             };
           }
         ];
