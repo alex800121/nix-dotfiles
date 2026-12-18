@@ -93,7 +93,7 @@
         })
         self.overlays.default
       ];
-      boot.initrd.luks.devices."enc".preLVM = true;
+      # boot.initrd.luks.devices."enc".preLVM = true;
       boot.initrd.luks.devices."enc".allowDiscards = true;
       boot.initrd.luks.devices."enc".bypassWorkqueues = true;
       fileSystems."/".options = [
@@ -113,7 +113,7 @@
 
       systemd.network.networks."10-wlan0" = cfg;
       boot.initrd.systemd.network.networks."10-wlan0" = cfg;
-      boot.initrd.systemd.enable = true;
+      # boot.initrd.systemd.enable = true;
       boot.initrd.systemd.tpm2.enable = true;
 
       boot.loader.systemd-boot.enable = false;

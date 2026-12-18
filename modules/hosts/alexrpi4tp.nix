@@ -42,10 +42,10 @@
       initConfig.hostName = "alexrpi4tp";
 
       nixpkgs.config.allowUnfree = true;
-      system.stateVersion = lib.mkDefault "26.05";
+      system.stateVersion = lib.mkDefault "26.11";
 
       boot.initrd.systemd.repart.enable = true;
-      boot.initrd.systemd.enable = true;
+      # boot.initrd.systemd.enable = true;
 
       services.getty.autologinUser = "root";
       users.users.root.initialPassword = "";

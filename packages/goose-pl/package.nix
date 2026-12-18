@@ -8,14 +8,17 @@
   makeWrapper,
   glibc,
 }:
+let
+  version = "v2026.5";
+in
 stdenv.mkDerivation {
   pname = "goose";
-  version = "v2026.4";
+  inherit version;
 
   src = fetchFromGitHub {
     repo = "goose";
     owner = "aardappel";
-    rev = "v2026.4";
+    rev = version;
     hash = "sha256-EeTrRrECNyExsU8+dAh9JexQGnMOhgeuu8UoOD78wKw=";
   };
 

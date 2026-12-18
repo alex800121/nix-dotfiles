@@ -646,3 +646,10 @@ show_startup_tips false
 web_client {
     font "monospace"
 }
+
+terminal {
+  font "Hack Nerd Font Mono"
+  font_size 14
+  opacity 0.8
+  blur true
+}

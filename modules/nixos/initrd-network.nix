@@ -1,7 +1,7 @@
 {
   flake.nixosModules.initrd-network = { config, lib, ... }: {
 
-    boot.initrd.systemd.enable = true;
+    # boot.initrd.systemd.enable = true;
 
     boot.initrd.network.enable = true;
     boot.initrd.systemd.network.enable = true;

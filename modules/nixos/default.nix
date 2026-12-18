@@ -61,13 +61,11 @@
         settings.Resolve.MulticastDNS = "resolve";
       };
 
-      services.avahi = {
-        publish.enable = true;
-        publish.hinfo = true;
-        publish.addresses = true;
-        publish.domain = true;
-        publish.workstation = true;
-        publish.userServices = true;
+      services.avahi.settings = {
+        publish.publish-domain = true;
+        publish.publish-workstation = true;
+        publish.publish-hinfo = true;
+        publish.publish-addresses = true;
       };
 
       networking = {
@@ -94,15 +92,13 @@
       i18n.inputMethod = {
         type = "ibus";
         enable = true;
-        enableGtk2 = true;
+        # enableGtk2 = true;
         enableGtk3 = true;
         ibus.engines = with pkgs.ibus-engines; [
           chewing
         ];
         ibus.waylandFrontend = true;
       };
-
-
 
       # Enable the X11 windowing system.
       # services.xserver.enable = true;
@@ -115,12 +111,29 @@
       # Enable bluetooth
       hardware.bluetooth = {
         enable = true;
+        powerOnBoot = true;
         settings = {
           General = {
-            Enable = "Source,Sink,Media,Socket";
+            # Enable = "Source,Sink,Media,Socket";
+            ControllerMode = "dual";
+            Experimental = true;
+            KernelExperimental = true; # Enables ISO sockets required for LE Audio / LC3
           };
         };
       };
+      hardware.bluetooth.package = pkgs.bluez.overrideAttrs (old: {
+        postPatch = (old.postPatch or "") + ''
+          substituteInPlace src/device.c \
+            --replace-fail \
+              'if (device->auto_connect && !device->trusted) {' \
+              'if (device->auto_connect &&
+                  (!device->trusted ||
+                  (btd_device_has_uuid(device,
+                      "0000184e-0000-1000-8000-00805f9b34fb") &&
+                   btd_device_has_uuid(device,
+                      "00001850-0000-1000-8000-00805f9b34fb")))) {'
+        '';
+      });
       services.blueman.enable = true;
 
       security.rtkit.enable = true;
@@ -140,7 +153,7 @@
         alsa.support32Bit = true;
         pulse.enable = true;
         wireplumber.enable = true;
-        jack.enable = true;
+        # jack.enable = true;
       };
 
       # Enable touchpad support (enabled default in most desktopManager).

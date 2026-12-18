@@ -1,7 +1,7 @@
 {
   description = "NixOS configuration";
   inputs = {
-    nixpkgs.url = "https://channels.nixos.org/nixos-26.05/nixexprs.tar.zst";
+    nixpkgs.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";
     nixpkgsUnstable.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
     declarative-flatpak.url = "github:in-a-dil-emma/declarative-flatpak/latest";
     wrappers.url = "github:BirdeeHub/nix-wrapper-modules";
@@ -21,7 +21,7 @@
       url = "github:NixOS/nixos-hardware/master";
     };
     lanzaboote = {
-      url = "github:nix-community/lanzaboote/v1.0.0";
+      url = "github:nix-community/lanzaboote/v1.2.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     musnix = {

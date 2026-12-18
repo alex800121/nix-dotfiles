@@ -59,6 +59,9 @@
       initConfig.defaultUser = "alex800121";
       initConfig.hostName = "fw12";
 
+      services.displayManager.autoLogin.enable = true;
+      services.displayManager.autoLogin.user = config.initConfig.defaultUser;
+
       # system.fsPackages = [ pkgs.apfsprogs ];
       # boot.extraModulePackages = [ config.boot.kernelPackages.apfs ];
       # boot.initrd.kernelModules = [ "apfs" ];
@@ -68,13 +71,19 @@
       boot.kernelPackages = lib.mkForce nixpkgsUnstable.linuxPackages_7_3;
       # boot.kernelPackages = pkgs.linuxPackages_latest;
 
+      # nixpkgs.config = {
+      #   problems.handlers = {
+      #     "gtk+".broken = "warn"; # or "ignore"
+      #   };
+      # };
+
       nixpkgs.overlays = [
         self.overlays.default
       ];
 
       boot.initrd.unl0kr.enable = true;
 
-      boot.initrd.luks.devices."enc".preLVM = true;
+      # boot.initrd.luks.devices."enc".preLVM = true;
       boot.initrd.luks.devices."enc".allowDiscards = true;
       boot.initrd.luks.devices."enc".bypassWorkqueues = true;
       fileSystems."/".options = [
@@ -108,7 +117,8 @@
         "resume_offset=533760"
       ];
       services.logind.settings.Login = {
-        HandleLidSwitch = "suspend-then-hibernate";
+        HandleLidSwitch = "suspend";
+        # HandleLidSwitch = "suspend-then-hibernate";
         HandleLidSwitchDocked = "ignore";
         HandleLidSwitchExternalPower = "ignore";
         KillUserProcesses = false;
@@ -127,7 +137,7 @@
 
       systemd.network.networks."10-wlan0" = cfg;
       boot.initrd.systemd.network.networks."10-wlan0" = cfg;
-      boot.initrd.systemd.enable = true;
+      # boot.initrd.systemd.enable = true;
       boot.initrd.systemd.tpm2.enable = true;
 
       boot.loader.systemd-boot.enable = false;
@@ -328,7 +338,7 @@
         # libreoffice
         # nixpkgsUnstable.zotero
         ibus-handwrite-chinese
-        jre8
+        jre
         proton-vpn
         wireguard-tools
         linuxKernel.packages.linux_7_3.turbostat
@@ -455,7 +465,8 @@
                 "firefox.desktop"
                 "com.spotify.Client.desktop"
                 "com.visualstudio.code.desktop"
-                "kitty.desktop"
+                # "kitty.desktop"
+                "dev.zellij.Zellij.desktop"
                 "org.gnome.Nautilus.desktop"
                 "org.libreoffice.LibreOffice.writer.desktop"
                 # "writer.desktop"
@@ -463,7 +474,8 @@
               ];
 
               "org/gnome/settings-daemon/plugins/power" = {
-                power-button-action = "hibernate";
+                power-button-action = "suspend";
+                # power-button-action = "hibernate";
                 sleep-inactive-battery-timeout = lib.gvariant.mkInt32 1800;
               };
             };

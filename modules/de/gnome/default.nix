@@ -23,7 +23,8 @@
         })
       ];
       hardware.logitech.wireless.enable = true;
-      hardware.logitech.wireless.enableGraphical = true;
+      programs.solaar.enable = true;
+      # hardware.logitech.wireless.enableGraphical = true;
 
       services.displayManager.gdm.enable = true;
 
@@ -42,18 +43,18 @@
 
       services.gnome.gnome-keyring.enable = true;
       programs.seahorse.enable = true;
-      security.pam.services.gdm-fingerprint = {
-        rules.auth = {
-          gdm = {
-            enable = lib.mkForce false;
-          };
-          systemd-loadkey = {
-            order = config.security.pam.services.gdm-fingerprint.rules.auth.gnome_keyring.order - 100;
-            control = "optional";
-            modulePath = "${config.systemd.package}/lib/security/pam_systemd_loadkey.so";
-          };
-        };
-      };
+      # security.pam.services.gdm-fingerprint = {
+      #   rules.auth = {
+      #     gdm = {
+      #       enable = lib.mkForce false;
+      #     };
+      #     systemd-loadkey = {
+      #       order = config.security.pam.services.gdm-fingerprint.rules.auth.gnome_keyring.order - 100;
+      #       control = "optional";
+      #       modulePath = "${config.systemd.package}/lib/security/pam_systemd_loadkey.so";
+      #     };
+      #   };
+      # };
       systemd.services.display-manager.serviceConfig.KeyringMode = lib.mkForce "inherit";
 
       networking.networkmanager.plugins = with pkgs; [
@@ -201,7 +202,8 @@
       ];
 
       xdg.terminal-exec.enable = true;
-      xdg.terminal-exec.settings.default = [ "kitty.desktop" ];
+      xdg.terminal-exec.settings.default = [ "dev.zellij.Zellij.desktop" ];
+      # xdg.terminal-exec.settings.default = [ "kitty.desktop" ];
 
       environment.variables.GSK_RENDERER = "gl";
     };

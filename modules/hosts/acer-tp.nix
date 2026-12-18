@@ -71,7 +71,7 @@
       systemd.network.networks."10-eth0" = cfg0;
       boot.initrd.systemd.network.networks."10-eth0" = cfg0;
 
-      boot.initrd.luks.devices."enc".preLVM = true;
+      # boot.initrd.luks.devices."enc".preLVM = true;
       boot.initrd.luks.devices."enc".allowDiscards = true;
       boot.initrd.luks.devices."enc".bypassWorkqueues = true;
       fileSystems."/".options = [

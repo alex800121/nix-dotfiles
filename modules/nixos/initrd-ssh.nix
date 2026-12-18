@@ -1,7 +1,7 @@
 {
   flake.nixosModules.initrd-ssh = { config, lib, ... }: {
 
-    boot.initrd.systemd.enable = true;
+    # boot.initrd.systemd.enable = true;
     boot.initrd.systemd.tpm2.enable = true;
     boot.initrd.network = {
       ssh = {

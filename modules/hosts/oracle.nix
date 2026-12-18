@@ -136,13 +136,11 @@
         settings.Resolve.MulticastDNS = "resolve";
       };
 
-      services.avahi = {
-        publish.enable = true;
-        publish.hinfo = true;
-        publish.addresses = true;
-        publish.domain = true;
-        publish.workstation = true;
-        publish.userServices = true;
+      services.avahi.settings = {
+        publish.publish-domain = true;
+        publish.publish-workstation = true;
+        publish.publish-hinfo = true;
+        publish.publish-addresses = true;
       };
 
       networking = {
@@ -192,7 +190,7 @@
       systemd.network.networks."00-eth0" = cfg;
       boot.initrd.systemd.network.networks."00-eth0" = cfg;
       boot.initrd.network.flushBeforeStage2 = true;
-      boot.initrd.systemd.enable = true;
+      # boot.initrd.systemd.enable = true;
       # boot.initrd.systemd.tpm2.enable = true;
 
       documentation.man.enable = true;
